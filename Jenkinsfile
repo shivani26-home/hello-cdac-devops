@@ -26,20 +26,15 @@ pipeline {
                 '''
             }
         }
-        stage('Build Docker image') {
-            steps {
-                script {
-                    env.IMAGE_TAG = "${env.BUILD_NUMBER}"
-                    env.FULL_IMAGE = "${env.DOCKERHUB_USERNAME}/${env.IMAGE_NAME}"
-                }
-                sh '''
-                    set -eu
-                    docker build -t "$FULL_IMAGE:$IMAGE_TAG" -t "$FULL_IMAGE:latest" .
-                    docker image inspect "$FULL_IMAGE:$IMAGE_TAG" >/dev/null
-                '''
-            }
-        }
-        stage('Push image to Docker Hub') {
+        stage('Build Docker Image') {
+    		steps {
+        		sh '''
+            			docker build -t ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} .
+            			docker tag ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/hello-cdac:latest
+        		'''
+    		}
+	}
+	stage('Push image to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: "${DOCKERHUB_CREDENTIALS}",
@@ -71,7 +66,7 @@ pipeline {
                         export IMAGE_NAME="$IMAGE_NAME"
                         export IMAGE_TAG="$IMAGE_TAG"
                         docker compose pull
-                        docker compose up -d --no-build
+                        docker compose up -d --no-build hello-cdac
                         docker logout
                     '''
                 }
