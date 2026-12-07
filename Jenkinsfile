@@ -26,14 +26,18 @@ pipeline {
                 '''
             }
         }
-        stage('Build Docker Image') {
-    		steps {
-        		sh '''
-            			docker build -t ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} .
-            			docker tag ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/hello-cdac:latest
-        		'''
-    		}
-	}
+	stage('Build Docker image') {
+            steps {
+                script {
+                    env.IMAGE_TAG = "${env.BUILD_NUMBER}"
+                    env.FULL_IMAGE = "${env.DOCKERHUB_USERNAME}/${env.IMAGE_NAME}"
+                }
+		sh '''
+           		docker build -t ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} .
+            		docker tag ${DOCKERHUB_USERNAME}/hello-cdac:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/hello-cdac:latest
+        	'''
+            }
+        }
 	stage('Push image to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
